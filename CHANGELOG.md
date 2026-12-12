@@ -1,5 +1,17 @@
 # Changelog
 
+## [23.0.1](https://github.com/Arize-ai/phoenix/compare/arize-phoenix-v23.0.0...arize-phoenix-v23.0.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** update arize-phoenix-client to 5.0.0 ([#18721](https://github.com/Arize-ai/phoenix/issues/18721)) ([646ab43](https://github.com/Arize-ai/phoenix/commit/646ab436972fce13fc0071230548e699f7eefd80))
+
+
+### Documentation
+
+* Phoenix 23 docs (project evaluators, decisions, playground) ([#18677](https://github.com/Arize-ai/phoenix/issues/18677)) ([2b41b50](https://github.com/Arize-ai/phoenix/commit/2b41b50be53d085431cec6856815403950799d40))
+
 ## [23.0.0](https://github.com/Arize-ai/phoenix/compare/arize-phoenix-v22.3.0...arize-phoenix-v23.0.0) (2026-12-11)
 
 
