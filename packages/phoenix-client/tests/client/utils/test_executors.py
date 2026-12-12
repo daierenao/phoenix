@@ -7,7 +7,7 @@ import sys
 import threading
 import time
 from typing import Any, Iterator, Sequence, Union, overload
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 import nest_asyncio  # type: ignore[import-untyped]
 import pytest
@@ -15,6 +15,7 @@ import pytest
 from phoenix.client.exceptions import PhoenixException
 from phoenix.client.utils.executors import (
     AsyncExecutor,
+    ConcurrencyController,
     ExecutionStatus,
     SyncExecutor,
     get_executor_on_sync_context,
@@ -786,3 +787,29 @@ async def test_async_executor_cancel_during_timeout_cleanup_starts_no_new_genera
         await execution
 
     assert started_payloads == [1]
+
+
+# ConcurrencyController tests
+
+
+def test_concurrency_controller_backs_off_in_first_window_after_long_healthy_run() -> None:
+    """A long healthy run must not delay the first backoff after errors start."""
+    now = [0.0]
+    with patch("phoenix.client.utils.executors.time") as mock_time:
+        mock_time.time.side_effect = lambda: now[0]
+        controller = ConcurrencyController(max_concurrency=10, initial_target=1, window_seconds=5)
+        # Ten healthy minutes of one call per second: 120 feedback windows.
+        # Unclamped, the stored target reaches 1 + 120 * 0.5 = 61 here.
+        for _ in range(600):
+            now[0] += 1
+            controller.record_success(latency_seconds=0.1)
+
+        observed: list[int] = []
+        for _ in range(4):
+            now[0] += 5
+            controller.record_timeout()
+            observed.append(controller.target_concurrency)
+
+    # Backoff starts in the very first window with a timeout. Without the clamp it would
+    # only start once the backlog above max_concurrency had been worked through.
+    assert observed == [5, 2, 1, 1]

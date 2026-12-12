@@ -144,6 +144,10 @@ class ConcurrencyController:
             self._target_concurrency *= self._decrease_ratio
         else:
             self._target_concurrency += self._increase_step
+        # Clamp the stored target too, not just the property. Otherwise a long healthy run
+        # banks headroom above max_concurrency and the first error windows only burn down
+        # that backlog, so backoff arrives later the longer the run has been healthy.
+        self._target_concurrency = min(self._target_concurrency, float(self._max_concurrency))
         self._window_started_at = now
         self._success_count = 0
         self._timeout_count = 0
